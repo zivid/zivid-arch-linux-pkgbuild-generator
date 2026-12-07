@@ -5,7 +5,7 @@ import requests
 
 
 def _sha256sum(url):
-    request = requests.get(url, stream=True)
+    request = requests.get(url, stream=True, timeout=60)
     sha256 = hashlib.sha256()
     print(f"Calculating sha265sum of {url}", end="", flush=True)
     for chunk in request.iter_content(1000000):
