@@ -7,14 +7,18 @@ source /etc/os-release || exit $?
 
 if [ $ID != "arch" ]; then
     # If not on Arch, build Docker image and re-run this script inside container
-    docker build -t arch-deployment --build-arg UID=$(id -u) -f ${ROOT_DIR}/deployment/Dockerfile . || exit $?
-    docker run --rm \
-        --volume ~/.ssh:/home/deploymentuser/.ssh \
+    podman build -t arch-deployment --build-arg UID=$(id -u) -f ${ROOT_DIR}/deployment/Dockerfile . || exit $?
+    podman run --rm \
+        --userns=keep-id \
+        -e SSH_AUTH_SOCK -v $SSH_AUTH_SOCK:$SSH_AUTH_SOCK:ro \
         --volume ~/.gitconfig:/home/deploymentuser/.gitconfig \
+        --security-opt label=disable \
         -it arch-deployment \
         "$0" "$@"
 else
     # This block only works on Arch
+    ssh-add -l || { echo "No usable SSH agent/keys (SSH_AUTH_SOCK=$SSH_AUTH_SOCK)"; exit 1; }
+
     TMP_DIR=$(mktemp --tmpdir --directory zivid-aur-update-XXXX)
     BUILD_DIR=$TMP_DIR/build
     GIT_DIR=$TMP_DIR/git
