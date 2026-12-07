@@ -1,4 +1,4 @@
-FROM archlinux/archlinux:base
+FROM docker.io/archlinux/archlinux:base
 
 # Run setup script
 COPY continuous-integration/setup.sh .
